@@ -7,7 +7,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 description='''
-Loading-only mod for Minecraft ${minecraft_version} / NeoForge.
+Physics assembler block powered by Sable for Minecraft ${minecraft_version}.
 '''
 
 [[dependencies.${mod_id}]]
@@ -21,5 +21,12 @@ side="BOTH"
 modId="minecraft"
 type="required"
 versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="sable"
+type="required"
+versionRange="[${sable_version},)"
 ordering="NONE"
 side="BOTH"

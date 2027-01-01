@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "powered=false": { "model": "astroforge:block/physics_assembler" },
+    "powered=true": { "model": "astroforge:block/physics_assembler" }
+  }
+}
