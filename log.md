@@ -153,7 +153,8 @@
   - このコミットは `build-release.yml` も変更しているため Actions が起動（run ID `53078718340`、4m4s、全ステップ成功）。
   - 新しいリリース `v1.0.0-2`（`Astroforge 1.21.1 (v1.0.0-2)`、https://github.com/Python121212/Astroforge/releases/tag/v1.0.0-2 ）が作成され、`astroforge-1.0.0.jar` が添付された。
   - `v1.0.0-1` も残っており、現在の Latest は `v1.0.0-2`。
-- その後、`log.md` のみの追記コミットを push して `paths-ignore` が効くことを確認する予定。
+- その後、`log.md` のみの追記コミット `feaefdb Update log.md with workflow run and release results` を push したところ、**Actions の新規 run は起動せず、新規リリースも作られない**ことを確認（`paths-ignore: ['log.md']` が正常に機能）。
+- この仕組みにより、今後は会話・作業の記録を `log.md` に追記しても、JAR リリースに影響しない。
 
 ---
 
