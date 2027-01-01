@@ -422,3 +422,57 @@
 - コミット履歴: `bb0dbde` → `094a794` → `69bc5d9` →（log 追記コミット）
 - ビルド: GitHub Actions 上で成功（ローカルには Java/Gradle なし）
 - 今後のルール: ①「ask」で会話のみ ②毎回 `log.md` に全記録を追記
+
+## [12] 実装ターン：Sable 依存の物理アセンブラー（jar をリリースに設置）
+
+### ユーザー発言
+- `作成してjarも生成リリースに設置`（`ask` は解除済み。コード変更・jar 生成・リリース設置を実施）
+
+### 実施内容
+- `gradle.properties`: `sable_version=2.0.7`, `sable_companion_version=1.6.0`, `mod_version=1.1.0`
+- `build.gradle`: Sable Maven (`https://maven.ryanhcode.dev/releases`, exclusiveContent `dev.ryanhcode.sable` / `dev.ryanhcode.sable-companion`)、`compileOnly` で `sable-neoforge-1.21.1:2.0.7` と `sable-companion-common-1.21.1:1.6.0`（transitive=false）。Sable は外部の必須 mod としてリリース jar に同梱しない。
+- `neoforge.mods.toml`: `sable [2.0.7,)` を required に追加、description 更新。
+- ブロック `physics_assembler`（placed block のみ、アイテムは BlockItem）。対象面の隣接する固体バニラブロックを `SubLevelAssemblyHelper.assembleBlocks` で Sable sub-level 化（`BoundingBox3i` を ±1 拡張、`VoxelNeighborhoodState.isSolid` でガード）。落下のみ（固定・破壊処理なし）。
+- レバー（`physics_assembler_lever.json`）を `PhysicsAssemblerRenderer` でアニメーション描画（POWERED 状態に応じて回転）。`AstroforgeClient` で追加モデル登録と BE レンダラー登録。
+- テクスチャ: `bearing_top.png`, `mechanical_bearing_side.png`, `physics_assembler.png`（`astroforge:block/...`）。パーティクルは `mechanical_bearing_side`。`item.json` は未使用。`create:` / `simulated:` / `andesite_casing` 参照なし。
+- 言語: `en_us.json`（Physics Assembler / Astroforge）, `ja_jp.json`（物理アセンブラー）。
+- クリエイティブタブ `astroforge`（英語表示 `Astroforge`）をバニラタブの最後に追加、アイコンは物理アセンブラー。
+- Create / Create Aeronautics への依存・参照はなし（Sable の共有 sub-level で共存する設計）。
+
+### 発生したこと（ビルドエラーと修正）
+1. `ItemInteractionResult` の import 先誤り → `net.minecraft.world.ItemInteractionResult` に修正（参考: Machinera の 1.21.1 実装）。
+2. `codec()` 未実装 → `MapCodec` の `CODEC` と `codec()` を追加。
+3. `simpleCodec` のコンストラクタ参照不一致 → `PhysicsAssemblerBlock(Properties)` に変更、登録側で `BlockBehaviour.Properties.of()` を渡す。
+4. `BlockBehaviour` の import パッケージ誤り → `net.minecraft.world.level.block.state.BlockBehaviour` に修正。
+- 途中、Actions ログ取得が sandbox から `EOF` で失敗したため、workflow の失敗時にコンパイルエラー行を `::error::` アノテーションとして出すよう `build-release.yml` を一時的に変更（最終的に `grep -n -A 2 -B 1 'error:'` の形で残存。通常の成功時は影響なし）。
+
+### ビルド・リリース結果
+- 最終ビルド: GitHub Actions `Build & Release` 成功（commit `ed3919d` + 修正 `HEAD`）。
+- リリース: `v1.1.0-13`（Latest）、添付 `astroforge-1.1.0.jar`（16,168 bytes）。
+
+### コミット（ブランチ `arena/10bb747f-astroforge`）
+- `3c0b20d` 実装本体（physics assembler, assets, creative tab）
+- `8486aca`, `c241412`, `f4481a2`, `fbd5124`, `0cdb814`, `87a06bb`, `ed3919d` ビルド修正・診断用 workflow 調整
+- 次のコミット: BlockBehaviour import 修正（成功ビルドの対象）
+
+### ファイル構成（主要差分）
+```
+build.gradle / gradle.properties / .github/workflows/build-release.yml
+src/main/java/dev/astroforge/
+├── Astroforge.java                          # 登録（block/item/BE/creative tab）
+├── block/PhysicsAssemblerBlock.java         # useItemOn → Sable assemble
+├── block/PhysicsAssemblerBlockEntity.java   # 空の BE
+└── client/
+    ├── AstroforgeClient.java                # 追加モデル・BE レンダラー登録
+    └── PhysicsAssemblerRenderer.java        # レバー描画
+src/main/resources/
+├── META-INF/neoforge.mods.toml              # sable required
+└── assets/astroforge/
+    ├── block/{physics_assembler.json, physics_assembler_lever.json, *.png}
+    ├── blockstates/physics_assembler.json
+    └── lang/{en_us.json, ja_jp.json}
+```
+
+### 未確認・注意点
+- ゲーム内での Sable 挙動（sub-level 化・落下・Create Aeronautics との共存）は未検証。ビルド成功のみ確認。
+- ローカルに Java/Gradle 環境はなく、依存解決は GitHub Actions の結果で確認。
