@@ -148,8 +148,12 @@
 
 **行ったこと**
 - 本ファイル `log.md` を作成し、上記 [1]〜[4] までの全履歴・ファイル構成・リリース結果を記録。
-- 今後 `log.md` の更新を push するたびに同一 JAR の重複リリースが作られないよう、`.github/workflows/build-release.yml` の `push` トリガーに `paths-ignore: ['log.md']` を追加（`tags` と `workflow_dispatch` は維持）。
-- 変更をコミットしてブランチへ push する予定。
+- 今後 `log.md` のみの更新を push するたびに同一 JAR の重複リリースが作られないよう、`.github/workflows/build-release.yml` の `push` トリガーに `paths-ignore: ['log.md']` を追加（`tags` と `workflow_dispatch` は維持）。
+- コミット `69bc5d9 Add log.md and ignore log-only pushes in release workflow` を作成し、`arena/10bb747f-astroforge` へ push。
+  - このコミットは `build-release.yml` も変更しているため Actions が起動（run ID `53078718340`、4m4s、全ステップ成功）。
+  - 新しいリリース `v1.0.0-2`（`Astroforge 1.21.1 (v1.0.0-2)`、https://github.com/Python121212/Astroforge/releases/tag/v1.0.0-2 ）が作成され、`astroforge-1.0.0.jar` が添付された。
+  - `v1.0.0-1` も残っており、現在の Latest は `v1.0.0-2`。
+- その後、`log.md` のみの追記コミットを push して `paths-ignore` が効くことを確認する予定。
 
 ---
 
@@ -195,6 +199,7 @@
 ## 現在の状態サマリー
 
 - ブランチ: `arena/10bb747f-astroforge`
-- 最新リリース: `v1.0.0-1` — `astroforge-1.0.0.jar` 添付済み
+- 最新リリース: `v1.0.0-2` — `astroforge-1.0.0.jar` 添付済み（`v1.0.0-1` も存在）
+- コミット履歴: `bb0dbde` → `094a794` → `69bc5d9` →（log 追記コミット）
 - ビルド: GitHub Actions 上で成功（ローカルには Java/Gradle なし）
 - 今後のルール: ①「ask」で会話のみ ②毎回 `log.md` に全記録を追記
