@@ -34,14 +34,12 @@ jobs:
       - name: Build JAR with Gradle
         shell: bash
         run: |
-          set -o pipefail
-          ./gradlew build --no-daemon 2>&1 | tee gradle-build.log
-          STATUS=${PIPESTATUS[0]}
-          if [ "$STATUS" -ne 0 ]; then
-            grep -v '^$' gradle-build.log | tail -50 \
-              | cut -c1-240 | while IFS= read -r LINE; do echo "::error::$LINE"; done
-            exit "$STATUS"
+          if ./gradlew build --no-daemon 2>&1 | tee gradle-build.log; then
+            exit 0
           fi
+          grep -v '^$' gradle-build.log | tail -50 \
+            | cut -c1-240 | while IFS= read -r LINE; do echo "::error::$LINE"; done
+          exit 1
 
       - name: Locate built JAR
         id: jar
