@@ -6,9 +6,9 @@ import dev.ryanhcode.sable.physics.chunk.VoxelNeighborhoodState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.ItemInteractionResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -52,16 +52,16 @@ public class PhysicsAssemblerBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-                                          Player player, InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
 
         BlockPos target = pos.relative(hit.getDirection());
         BlockState targetState = level.getBlockState(target);
         if (targetState.isAir() || !VoxelNeighborhoodState.isSolid(level, target, targetState)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         BoundingBox3i bounds = new BoundingBox3i(
@@ -72,6 +72,6 @@ public class PhysicsAssemblerBlock extends BaseEntityBlock {
 
         SubLevelAssemblyHelper.assembleBlocks((ServerLevel) level, target, List.of(target), bounds);
         level.setBlock(pos, state.cycle(POWERED), 3);
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 }
