@@ -1,5 +1,6 @@
 package dev.astroforge.block;
 
+import com.mojang.serialization.MapCodec;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.physics.chunk.VoxelNeighborhoodState;
@@ -29,7 +30,13 @@ import java.util.List;
  * in the clicked face direction as a Sable sub-level (falls under gravity).
  */
 public class PhysicsAssemblerBlock extends BaseEntityBlock {
+    public static final MapCodec<PhysicsAssemblerBlock> CODEC = simpleCodec(PhysicsAssemblerBlock::new);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
 
     public PhysicsAssemblerBlock() {
         super(Properties.of()
