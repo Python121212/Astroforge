@@ -321,6 +321,29 @@
 
 ---
 
+### [10] 2027-01-01 04:22 UTC — particle テクスチャの方針決定（ask：会話のみ）
+
+**ユーザーの発言**
+> ask 既存の 3 枚のどれかを particle に流用するか
+
+**解釈**
+- 前回提示した「`andesite_casing` 用テクスチャを新規用意」vs「既存 3 枚のどれかを particle に流用」のうち、**既存 3 枚から流用する**方針を選択。
+- `ask` のためコード変更なし。
+
+**推奨（会話で提示）**
+- `astroforge:block/mechanical_bearing_side`（16×16）を particle に流用するのが最も自然。
+  - 灰色のケーシング調で、ベース側面（`block.json` の `#3`）と同じテクスチャになり、破壊パーティクルの見た目が一体感を持つ。
+  - 16×16 で particle の UV そのまま使える（`physics_assembler.png` は 32×32 アトラスのため particle には不向き）。
+
+**更新後のアセット構成（未実装）**
+| リソースパス | 元ファイル |
+| --- | --- |
+| `astroforge:block/bearing_top` | `bearing_top.png` |
+| `astroforge:block/mechanical_bearing_side` | `mechanical_bearing_side.png`（particle 兼用） |
+| `astroforge:block/physics_assembler` | `physics_assembler.png` |
+
+---
+
 ## 現在のファイル構成（この時点）
 
 ```
