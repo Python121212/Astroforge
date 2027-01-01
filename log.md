@@ -364,6 +364,16 @@
 2. タブの並び位置（例: `CreativeModeTabs.COMBAT` の前／末尾／Build Blocks の近く）。
 3. アイコンと表示名（assembler ブロック＋`Astroforge` をデフォルト提案）。
 
+**ユーザーの回答（ask_user UI）**
+| 項目 | 選択 | 内容 |
+| --- | --- | --- |
+| タブ位置 | `end` | **バニラタブの最後尾**に追加 |
+| タブ名／アイコン | `astroforge_en` | **`Astroforge`（英語名）／アイコンは physics assembler ブロック** |
+
+**確定事項（ask 中のため未実装）**
+- `CreativeModeTab.builder().title(Component.literal("Astroforge")).icon(() -> ...assembler...).displayItems(...)` で最後尾の専用タブを登録。
+- 以降 Astroforge が追加するブロック・アイテムはすべてこのタブに集約する。
+
 ---
 
 ## 現在のファイル構成（この時点）
