@@ -7,6 +7,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.level.block.BlockBehaviour;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -33,7 +34,7 @@ public class Astroforge {
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
     public static final DeferredBlock<PhysicsAssemblerBlock> PHYSICS_ASSEMBLER =
-            BLOCKS.register("physics_assembler", PhysicsAssemblerBlock::new);
+            BLOCKS.register("physics_assembler", () -> new PhysicsAssemblerBlock(BlockBehaviour.Properties.of()));
     public static final DeferredItem<BlockItem> PHYSICS_ASSEMBLER_ITEM =
             ITEMS.registerSimpleBlockItem("physics_assembler", PHYSICS_ASSEMBLER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PhysicsAssemblerBlockEntity>> PHYSICS_ASSEMBLER_BE =

@@ -38,8 +38,8 @@ public class PhysicsAssemblerBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    public PhysicsAssemblerBlock() {
-        super(Properties.of()
+    public PhysicsAssemblerBlock(Properties properties) {
+        super(properties
                 .mapColor(MapColor.STONE)
                 .strength(2.0F)
                 .requiresCorrectToolForDrops()
