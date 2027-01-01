@@ -37,7 +37,7 @@ jobs:
           if ./gradlew build --no-daemon 2>&1 | tee gradle-build.log; then
             exit 0
           fi
-          grep -v '^$' gradle-build.log | tail -50 \
+          grep -n -A 2 -B 1 'error:' gradle-build.log | head -60 \
             | cut -c1-240 | while IFS= read -r LINE; do echo "::error::$LINE"; done
           exit 1
 
