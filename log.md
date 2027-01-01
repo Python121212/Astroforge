@@ -233,6 +233,36 @@
 
 ---
 
+### [8] 2027-01-01 03:15 UTC — Create Aeronautics の physics assembler との併用（依存なし）
+
+**ユーザーの発言**
+> ask create aeronauticsのphysics assemblerと一緒にするただし依存関係ではない
+>
+> Createやcreate aeronauticsは使用ない
+
+**対応ルール**
+- `ask` のため**コード変更なし・会話のみ**。`log.md` 追記と `main` 同期のみ実施。
+
+**解釈**
+- 「Create Aeronautics の physics assembler（物理アセンブラー／physics staff）と**一緒に**動く」＝ 併用・相互互換を目指す。
+- 「**ただし依存関係ではない**」「**Create や Create Aeronautics は使用ない**」＝
+  - `build.gradle` に Create / Create Aeronautics の依存を追加しない。
+  - `neoforge.mods.toml` に `create` / `create_aeronautics` の依存宣言をしない。
+  - ソースから Create / Aeronautics のクラス・API を import／呼び出ししない（リフレクションでの直接呼び出しも避ける）。
+  - 両 mod が入っていなくても Astroforge は単独で動作し、両方入っていても競合しない。
+- 接続点は **Sable の共通 API／sub-level 表現**のみ。Sable は Create Aeronautics でも使われているため、Sable 経由のデータ・物理挙動を共有することで「依存なしで一緒に動く」形が取れる。
+
+**前回仕様からの変更点**
+- 依存: Sable のみハード依存（据え置き）。Create / Create Aeronautics は**完全に非依存・非使用**。
+- 専用アイテムを残すか／Aeronautics の assembler に役割を譲るかは未確定（会話で確認する）。
+
+**会話で確認する事項**
+1. 「一緒にする」の意味: ① 両方同時に入れて壊れない併用、② 同じ Sable sub-level を互いのツールから操作できる相互互換、③ 役割分担（Aeronautics が組み立て、Astroforge が物理挙動を提供）。
+2. Astroforge 側の専用アイテムは残すか、残すなら既存の physics assembler と操作が被らないようにするか。
+3. 対応範囲: Sable sub-level の生成・破壊・所有権などのイベントを拾って、Aeronautics 側が作った構造にも Astroforge の物理挙動が乗るようにするか。
+
+---
+
 ## 現在のファイル構成（この時点）
 
 ```
