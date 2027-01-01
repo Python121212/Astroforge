@@ -1,0 +1,38 @@
+name: Sync log.md to main
+
+on:
+  push:
+    branches: ['**']
+    paths: ['log.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-log:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Mirror log.md to main via GitHub CLI
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          CONTENT=$(base64 -w0 log.md)
+          SHA=$(gh api "repos/${GITHUB_REPOSITORY}/contents/log.md?ref=main" --jq '.sha' 2>/dev/null || true)
+          if [ -n "$SHA" ]; then
+            gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/log.md" \
+              -f message="Sync log.md from ${GITHUB_REF_NAME} (${GITHUB_SHA})" \
+              -f content="$CONTENT" \
+              -f sha="$SHA" \
+              -f branch=main
+          else
+            gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/log.md" \
+              -f message="Add log.md from ${GITHUB_REF_NAME} (${GITHUB_SHA})" \
+              -f content="$CONTENT" \
+              -f branch=main
+          fi

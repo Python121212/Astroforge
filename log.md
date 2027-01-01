@@ -158,6 +158,30 @@
 
 ---
 
+### [6] 2027-01-01 03:00 UTC — `log.md` を `main` にも常時設置
+
+**ユーザーの発言**
+> log.mdだけはmainにも設置　毎回log.mdに書いたときは必ず
+
+**解釈**
+- mod のソースや workflow などは作業ブランチ `arena/10bb747f-astroforge` に留めるが、**`log.md` だけは `main` ブランチにも置く**。
+- **`log.md` を更新（書き込み）するたびに、必ず `main` の `log.md` にも同じ内容を反映する**。
+
+**確認した `main` の状態**
+- `main` のツリーは `README.md` のみ（`log.md` は未設置）。
+- ブランチ一覧: `arena/10bb747f-astroforge`, `main`。
+
+**行ったこと**
+- `.github/workflows/sync-log-to-main.yml` を新規作成:
+  - トリガー: `push`（`paths: ['log.md']`、全ブランチ対象）および `workflow_dispatch`
+  - `gh api` (GitHub CLI) で `main` の `log.md` の SHA を取得し、存在すれば `PUT /contents/log.md`（`sha` 付きで更新）、なければ新規作成
+  - `GITHUB_TOKEN` による API コミットのため、他 workflow（リリース等）は再起動しない
+- `.github/workflows/build-release.yml` の `paths-ignore` に `.github/workflows/sync-log-to-main.yml` を追加し、ログ同期用 workflow の変更で JAR リリースが増えないようにした。
+- 本エントリを `log.md` に追記し、作業ブランチへコミット・push → 同期 workflow により `main` へ自動ミラーする。
+- 作業ブランチの git コミットはすべて `arena/10bb747f-astroforge` に留め、`main` への反映は `log.md` のみ（GitHub Contents API 経由）。
+
+---
+
 ## 現在のファイル構成（この時点）
 
 ```

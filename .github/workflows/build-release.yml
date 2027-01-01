@@ -4,7 +4,7 @@ on:
   push:
     branches: ['**']
     tags: ['v*']
-    paths-ignore: ['log.md']
+    paths-ignore: ['log.md', '.github/workflows/sync-log-to-main.yml']
   workflow_dispatch:
     inputs:
       tag:
