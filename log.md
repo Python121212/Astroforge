@@ -476,3 +476,33 @@ src/main/resources/
 ### 未確認・注意点
 - ゲーム内での Sable 挙動（sub-level 化・落下・Create Aeronautics との共存）は未検証。ビルド成功のみ確認。
 - ローカルに Java/Gradle 環境はなく、依存解決は GitHub Actions の結果で確認。
+
+## [13] 修正ターン：全バージョンの Sable に対応
+
+### ユーザー発言
+- ゲーム起動時のエラー: `Mod astroforge requires sable 2.0.7 or above / Currently, sable is 2.0.6`（スクリーンショット `Screenshot_20270101-153058.png`）
+- `全てのsableのバージョンに対応して`
+- `修正して`
+
+### 原因
+- `neoforge.mods.toml` の Sable 依存が `[${sable_version},)`（= `[2.0.7,)`）で、2.0.6 を入れた環境では読み込みエラーになった。
+
+### 調査
+- Sable の 1.21.1 タグ（`mc1.21.1-1.0.3-neoforge` ～ `mc1.21.1-2.0.7-neoforge`）を GitHub API で確認。
+- `SubLevelAssemblyHelper.assembleBlocks(ServerLevel, BlockPos, Iterable<BlockPos>, BoundingBox3ic)` のシグネチャは 1.0.3 / 1.1.0 / 1.2.0 / 2.0.0 / 2.0.6 / 2.0.7 で同一。
+- `VoxelNeighborhoodState.isSolid(BlockGetter, BlockPos, BlockState)` は 1.0.3 にもファイルが存在し、2.0.6 / 2.0.7 で同一シグネチャ。
+- `BoundingBox3i` は Sable 本体ではなく sable-companion 側のクラス（`dev.ryanhcode.sable.companion.math`）。
+
+### 変更
+- `src/main/resources/META-INF/neoforge.mods.toml`: Sable の要求を `versionRange="[${sable_version},)"` から `versionRange="[0,)"` に変更。required は維持（Sable 必須のまま）。
+- `build.gradle` の compileOnly は 2.0.7 のまま（API が全版で同一のため）。
+
+### 結果
+- GitHub Actions `Build & Release` 成功。リリース `v1.1.0-14`（Latest）、`astroforge-1.1.0.jar`（16,165 bytes）。
+- サンドボックスからはリリース jar をダウンロードできず（EOF）、jar 内の mods.toml は直接検証できていない。コミット済みソースの `[0,)` は grep で確認済み。
+
+### 注意点
+- 2.0.6 / 2.0.7 の実行確認はゲーム側で未検証。次回起動で `Currently, sable is ...` エラーが消えるか確認が必要。
+- 1.0.x 系は 1.21.1 で API の形は同じだが、実際の起動・sub-level 化は未検証。
+- `BoundingBox3i` は sable-companion のクラスのため、companion 側の扱いが版ごとに違う場合は起動時に問題が出る可能性がある。
+- Sable の依存は `required` のまま。Create / Create Aeronautics への依存はなし。
