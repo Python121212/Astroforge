@@ -1,0 +1,230 @@
+# Astroforge 作業ログ
+
+このファイルは、このリポジトリで行った**全ての会話・指示・作業・出来事・ファイル構成**を時系列で記録するログです。
+毎回のやり取りのたびに追記します（過去の内容は書き換えず、追記を基本とする）。
+
+## 基本ルール
+
+- **「ask」と言われたら**: コードを変更せず、会話のみ行う。
+- **「ask」以外の指示**: 必要に応じてファイル作成・編集・ビルド・GitHub 操作を行う。
+- 作業後はこの `log.md` に何をしたか／何を言われたか／何が起きたかを追記する。
+
+## 環境
+
+- 作業ブランチ: `arena/10bb747f-astroforge`（ベース: `main` の `bb0dbde28c942a56f4ec623efb7525b2a59eab5a`）
+- リポジトリ: `https://github.com/Python121212/Astroforge.git`
+- 作業ディレクトリ: `/home/user/Astroforge`
+- 認証: `gh` は `Python121212` としてログイン済み（GH_TOKEN）
+- 日時基準: 2027-01-01（UTC）
+
+---
+
+## ログエントリ
+
+### [1] 2027-01-01 02:42 UTC — 挨拶
+
+**ユーザーの発言**
+> こんにちは
+
+**対応**
+- 日本語で挨拶を返し、コード調査・バグ修正・機能追加・テスト・ドキュメント整備などの手伝いができる旨を案内した。
+- ファイル変更なし。
+
+---
+
+### [2] 2027-01-01 02:42 UTC — リポジトリ確認
+
+**ユーザーの発言**
+> リポジトリ内を確認して
+
+**行ったこと**
+- `ls -la`, `git status`, `git log --oneline -10`, `find . -type f` を実行。
+- `README.md` を読み込み。
+
+**判明したこと**
+- ブランチ: `arena/10bb747f-astroforge`、作業ツリーはクリーン。
+- コミットは `bb0dbde Initial commit` のみ。
+- ファイルは `README.md` 1 つだけ（内容 `# Astroforge`、12 バイト）。
+- 事実上、初期コミット直後の空のリポジトリ。
+
+**対応**
+- 上記を報告し、今後作れるもの（雛形・README 充実・機能実装）を提案。
+- ファイル変更なし。
+
+---
+
+### [3] 2027-01-01 02:43 UTC — 「ask」ルールの確立
+
+**ユーザーの発言**
+> askって言ったらコード変更せず会話をする
+
+**対応**
+- 「ask」と言われた場合は**コードを変更せず会話のみ**する、と理解を表明。
+- 	this ルールを今後も遵守する旨を回答。
+- ファイル変更なし。
+
+**補足（システム上の出来事）**
+- 直後の応答がユーザーによって途中で停止された（部分レスポンス扱い）。保留されたツール呼び出しや未完了の記述はないものとして扱った。
+
+---
+
+### [4] 2027-01-01 02:44〜02:50 UTC — NeoForge 1.21.1 JAR 作成 & GitHub Actions リリース
+
+**ユーザーの発言**
+> Minecraft neoforge1.21.1 のjarを作って
+>
+> github clとactionを使用　jarはリリースに設置Minecraft neoforge1.21.1 のjarを作って
+>
+> 読み込み用の　なにもない
+>
+> github clとactionを使用　jarはリリースに設置
+
+**解釈**
+- Minecraft **1.21.1 / NeoForge** 向けの **JAR**（mod）を作る。
+- 中身は**「読み込み用の、なにもない」**＝ブロック・アイテム・イベント・コンフィグ等を一切登録しない、起動時に認識されるだけの最小 mod。
+- **GitHub CLI (`gh`) と GitHub Actions を使用**し、ビルドした JAR を **GitHub Release に添付（設置）**する。
+
+**事前調査（実行コマンドと結果）**
+- `java -version`, `gradle -version`: ローカルサンドボックスには Java / Gradle 未導入。
+- `gh --version` = 2.23.0、`gh auth status` = `Python121212` で認証済み。
+- ネットワーク到達性: `github.com` / `codeload.github.com` / `api.github.com` は到達可。
+  `maven.neoforged.net` / `repo.maven.apache.org` / `plugins.gradle.org` はサンドボックスからは到達不可（000）。
+  → **ビルドは GitHub Actions 上で行う**必要がある（Actions ランナーからは Maven に到達可能）。
+- GitHub API で公式 MDK を調査:
+  - `NeoForged/MDK` の README により、バージョン別 MDK は `NeoForgeMDKs` 組織にあることが判明。
+  - `NeoForgeMDKs/MDK-1.21.1-NeoGradle` を特定（デフォルトブランチ `main`）。
+  - 同リポジトリから `build.gradle`, `settings.gradle`, `gradle.properties`, `gradle/wrapper/gradle-wrapper.properties`, `gradle-wrapper.jar`, `gradlew`, `gradlew.bat`, `neoforge.mods.toml`, `ExampleMod.java`, `README.md`, `.gitignore`, `.gitattributes`, `.github/workflows/build.yml` を取得して参照。
+  - 採用した公式値: NeoGradle `7.1.38`、Gradle Wrapper `9.2.1`、Java `21`、`neo_version=21.1.235`、Parchment `1.21.1 / 2024.11.17`、foojay resolver `1.0.0`。
+
+**作成・変更したファイル（13 ファイル）**
+| ファイル | 内容 |
+| --- | --- |
+| `build.gradle` | `java-library` + `net.neoforged.gradle.userdev` 7.1.38。Java 21 ツールチェーン、`implementation "net.neoforged:neoforge:${neo_version}"`、`ProcessResources` で `neoforge.mods.toml` の `${}` 展開、`runs` 設定（client/server/gameTestServer/data） |
+| `settings.gradle` | `pluginManagement` に Gradle Plugin Portal + `https://maven.neoforged.net/releases`、foojay resolver 1.0.0、`rootProject.name = 'Astroforge'` |
+| `gradle.properties` | `minecraft_version=1.21.1`, `minecraft_version_range=[1.21.1]`, `neo_version=21.1.235`, `loader_version_range=[1,)`, `mod_id=astroforge`, `mod_name=Astroforge`, `mod_license=All Rights Reserved`, `mod_version=1.0.0`, `mod_group_id=dev.astroforge` |
+| `gradle/wrapper/gradle-wrapper.jar` | 公式 MDK から取得（43,764 バイト） |
+| `gradle/wrapper/gradle-wrapper.properties` | `gradle-9.2.1-bin.zip` |
+| `gradlew` | 公式 MDK から取得、実行権限 `755`（8,733 バイト、LF） |
+| `gradlew.bat` | 公式 MDK から取得（2,843 バイト） |
+| `src/main/java/dev/astroforge/Astroforge.java` | `@Mod(Astroforge.MODID)` のみの空クラス。`MODID = "astroforge"`。登録処理なし |
+| `src/main/resources/META-INF/neoforge.mods.toml` | `modLoader="javafml"`、`loaderVersion`、`license`、`[[mods]]`（modId/version/displayName/description）、`[[dependencies.astroforge]]` で neoforge `[21.1.235,)` と minecraft `[1.21.1]` を required |
+| `.github/workflows/build-release.yml` | `push` / `tags: ['v*']` / `workflow_dispatch` で起動。JDK 21 (temurin) → `gradle/actions/setup-gradle@v4` → `./gradlew build --no-daemon` → `build/libs` から JAR を特定 → **`gh` CLI** (`gh release view` / `gh release create` / `gh release upload`) で Release へ添付 → `actions/upload-artifact@v4` |
+| `.gitignore` | Gradle / IDE / `run/` / `repo/` |
+| `.gitattributes` | `* text=auto eol=lf` |
+| `README.md` | 仕様表、ローカルビルド手順、GitHub Actions + `gh` リリース手順を日本語で記載 |
+
+**コミット & プッシュ**
+- `094a794 Add NeoForge 1.21.1 loading-only mod with GitHub Actions release workflow`
+- `git push -u origin arena/10bb747f-astroforge` 成功。
+
+**GitHub Actions 実行結果**
+- 初回 run ID: `53077889874`（トリガー: push、ブランチ: `arena/10bb747f-astroforge`）
+- 全ステップ成功（所要 3m27s）:
+  - Set up job / Checkout repository / Setup JDK 21 / Setup Gradle
+  - ✓ Build JAR with Gradle
+  - ✓ Locate built JAR
+  - ✓ Create GitHub Release and attach JAR (gh CLI)
+  - ✓ Upload JAR as workflow artifact
+  - Post ステップ群
+- 警告（ブロッカーではない）: Node.js 20 非推奨、`actions/setup-java@v4` 非推奨（v5 推奨）。
+
+**リリース結果**
+- タグ: `v1.0.0-1`（`v<mod_version>-<GITHUB_RUN_NUMBER>` の自動生成）
+- タイトル: `Astroforge 1.21.1 (v1.0.0-1)`
+- URL: https://github.com/Python121212/Astroforge/releases/tag/v1.0.0-1
+- 添付アセット: `astroforge-1.0.0.jar`（1,276 バイト）
+- 補足: サンドボックスから `release-assets.githubusercontent.com` / Actions ログ Blob へのダウンロードは `EOF` で失敗したため、JAR の中身を直接検証することはできなかった。Actions 上で `./gradlew build` と `gh release upload` が成功していることから、JAR の生成と設置は確認済み。
+
+---
+
+### [5] 2027-01-01 02:51 UTC — `log.md` 作成の依頼
+
+**ユーザーの発言**
+> log.mdと言うファイル作成してそこに毎回何をしたか何を言われたか何があったかファイルの構成など全て書くこと
+
+**解釈**
+- `log.md` を作成し、**毎回**、何をしたか・何を言われたか・何があったか・ファイルの構成など、**全て**を書き込む。
+- 今後も各ターンでこのファイルを更新し続ける。
+
+**行ったこと**
+- 本ファイル `log.md` を作成し、上記 [1]〜[4] までの全履歴・ファイル構成・リリース結果を記録。
+- 今後 `log.md` のみの更新を push するたびに同一 JAR の重複リリースが作られないよう、`.github/workflows/build-release.yml` の `push` トリガーに `paths-ignore: ['log.md']` を追加（`tags` と `workflow_dispatch` は維持）。
+- コミット `69bc5d9 Add log.md and ignore log-only pushes in release workflow` を作成し、`arena/10bb747f-astroforge` へ push。
+  - このコミットは `build-release.yml` も変更しているため Actions が起動（run ID `53078718340`、4m4s、全ステップ成功）。
+  - 新しいリリース `v1.0.0-2`（`Astroforge 1.21.1 (v1.0.0-2)`、https://github.com/Python121212/Astroforge/releases/tag/v1.0.0-2 ）が作成され、`astroforge-1.0.0.jar` が添付された。
+  - `v1.0.0-1` も残っており、現在の Latest は `v1.0.0-2`。
+- その後、`log.md` のみの追記コミット `feaefdb Update log.md with workflow run and release results` を push したところ、**Actions の新規 run は起動せず、新規リリースも作られない**ことを確認（`paths-ignore: ['log.md']` が正常に機能）。
+- この仕組みにより、今後は会話・作業の記録を `log.md` に追記しても、JAR リリースに影響しない。
+
+---
+
+### [6] 2027-01-01 03:00 UTC — `log.md` を `main` にも常時設置
+
+**ユーザーの発言**
+> log.mdだけはmainにも設置　毎回log.mdに書いたときは必ず
+
+**解釈**
+- mod のソースや workflow などは作業ブランチ `arena/10bb747f-astroforge` に留めるが、**`log.md` だけは `main` ブランチにも置く**。
+- **`log.md` を更新（書き込み）するたびに、必ず `main` の `log.md` にも同じ内容を反映する**。
+
+**確認した `main` の状態**
+- `main` のツリーは `README.md` のみ（`log.md` は未設置）。
+- ブランチ一覧: `arena/10bb747f-astroforge`, `main`。
+
+**行ったこと**
+- `.github/workflows/sync-log-to-main.yml` を新規作成:
+  - トリガー: `push`（`paths: ['log.md']`、全ブランチ対象）および `workflow_dispatch`
+  - `gh api` (GitHub CLI) で `main` の `log.md` の SHA を取得し、存在すれば `PUT /contents/log.md`（`sha` 付きで更新）、なければ新規作成
+  - `GITHUB_TOKEN` による API コミットのため、他 workflow（リリース等）は再起動しない
+- `.github/workflows/build-release.yml` の `paths-ignore` に `.github/workflows/sync-log-to-main.yml` を追加し、ログ同期用 workflow の変更で JAR リリースが増えないようにした。
+- 本エントリを `log.md` に追記し、作業ブランチへコミット・push → 同期 workflow により `main` へ自動ミラーする。
+- 作業ブランチの git コミットはすべて `arena/10bb747f-astroforge` に留め、`main` への反映は `log.md` のみ（GitHub Contents API 経由）。
+
+---
+
+## 現在のファイル構成（この時点）
+
+```
+.
+├── .gitattributes
+├── .github/
+│   └── workflows/
+│       └── build-release.yml   # ビルド + gh CLI による Release 添付
+├── .gitignore
+├── README.md                   # 日本語の仕様・ビルド・リリース手順
+├── build.gradle                # NeoGradle 7.1.38 / Java 21
+├── gradle.properties           # MC 1.21.1 / NeoForge 21.1.235 / mod 情報
+├── gradle/
+│   └── wrapper/
+│       ├── gradle-wrapper.jar
+│       └── gradle-wrapper.properties  # Gradle 9.2.1
+├── gradlew
+├── gradlew.bat
+├── log.md                      # 本ログ（作成したばかり）
+├── settings.gradle
+└── src/
+    └── main/
+        ├── java/
+        │   └── dev/
+        │       └── astroforge/
+        │           └── Astroforge.java       # @Mod のみの空クラス
+        └── resources/
+            └── META-INF/
+                └── neoforge.mods.toml        # mod メタデータ
+```
+
+## ユーザー発言の原文 transcript（時系列）
+
+1. `こんにちは`
+2. `リポジトリ内を確認して`
+3. `askって言ったらコード変更せず会話をする`
+4. `Minecraft neoforge1.21.1 のjarを作って` / `github clとactionを使用　jarはリリースに設置Minecraft neoforge1.21.1 のjarを作って` / `読み込み用の　なにもない` / `github clとactionを使用　jarはリリースに設置`
+5. `log.mdと言うファイル作成してそこに毎回何をしたか何を言われたか何があったかファイルの構成など全て書くこと`
+
+## 現在の状態サマリー
+
+- ブランチ: `arena/10bb747f-astroforge`
+- 最新リリース: `v1.0.0-2` — `astroforge-1.0.0.jar` 添付済み（`v1.0.0-1` も存在）
+- コミット履歴: `bb0dbde` → `094a794` → `69bc5d9` →（log 追記コミット）
+- ビルド: GitHub Actions 上で成功（ローカルには Java/Gradle なし）
+- 今後のルール: ①「ask」で会話のみ ②毎回 `log.md` に全記録を追記
