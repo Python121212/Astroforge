@@ -38,8 +38,8 @@ jobs:
           ./gradlew build --no-daemon 2>&1 | tee gradle-build.log
           STATUS=${PIPESTATUS[0]}
           if [ "$STATUS" -ne 0 ]; then
-            grep -E '^(e: |.*error:|FAILURE:|Execution failed|Could not |.*What went wrong)' gradle-build.log \
-              | head -40 | while IFS= read -r LINE; do echo "::error::$LINE"; done
+            grep -v '^$' gradle-build.log | tail -50 \
+              | cut -c1-240 | while IFS= read -r LINE; do echo "::error::$LINE"; done
             exit "$STATUS"
           fi
 
