@@ -344,6 +344,28 @@
 
 ---
 
+### [11] 2027-01-01 04:25 UTC — 専用クリエイティブタブの追加要望（ask：会話のみ）
+
+**ユーザーの発言**
+> ask専用のタブを作成する
+
+**解釈**
+- Astroforge 専用の**クリエイティブインベントリタブ**を作成し、physics assembler ブロック（および今後の独自アイテム）をまとめて配置する。
+- これまで mod は「中身なし」だったが、assembler ブロック追加に伴い専用タブが必要になった。
+- `ask` のため**コード変更なし**、会話と `log.md` 記録／`main` 同期のみ。
+
+**想定する実装（未着手）**
+- `DeferredRegister<CreativeModeTab>` で `astroforge` ネームスペースのタブを登録。
+- アイコンは physics assembler ブロック、表示名は `Astroforge`（`Component.literal("Astroforge")` または翻訳キー）。
+- `displayItems` で assembler ブロックを追加（今後追加する独自アイテムもここに集約）。
+
+**会話で確認する事項**
+1. クリエイティブタブでよいか（他に意味があれば教えてほしい）。
+2. タブの並び位置（例: `CreativeModeTabs.COMBAT` の前／末尾／Build Blocks の近く）。
+3. アイコンと表示名（assembler ブロック＋`Astroforge` をデフォルト提案）。
+
+---
+
 ## 現在のファイル構成（この時点）
 
 ```
