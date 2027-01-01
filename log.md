@@ -180,6 +180,14 @@
 - 本エントリを `log.md` に追記し、作業ブランチへコミット・push → 同期 workflow により `main` へ自動ミラーする。
 - 作業ブランチの git コミットはすべて `arena/10bb747f-astroforge` に留め、`main` への反映は `log.md` のみ（GitHub Contents API 経由）。
 
+**検証結果**
+- コミット `ee4e594` を push した結果:
+  - `Sync log.md to main`（run ID `53079608531`）が成功。
+  - `main` のツリーは `README.md` と `log.md` の**2 ファイルのみ**（他ファイルは `main` に混入していない）。
+  - `main` の `log.md` と作業ブランチの `log.md` を `cmp` で比較し、**完全一致**を確認（230 行）。
+  - `Build & Release`（run ID `53079608532`）も成功し、リリース `v1.0.0-3` が作成された（workflow ファイル自体の変更がトリガーとなったため。今後の `log.md` のみ／同期 workflow のみの変更ではリリースは作られない）。
+- 以降、`log.md` に追記して push するたびに `Sync log.md to main` が自動実行され、`main` の `log.md` が必ず更新される。
+
 ---
 
 ## 現在のファイル構成（この時点）
