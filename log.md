@@ -300,6 +300,25 @@
 3. `lever.json` は別パーツ／アニメーション用として使うか、不要か。
 4. テクスチャ参照を `astroforge:` にリマップして同梱してよいか。
 
+**ユーザーの回答（ask_user UI）**
+| 項目 | 選択 | 内容 |
+| --- | --- | --- |
+| 実装の形 | `block_only` | **設置できるブロックのみ**（アイテム単体ツールではない） |
+| テクスチャ／モデル参照 | `remap` | **`astroforge:` ネームスペースに差し替えて同梱**（Create / Simulated を参照しない） |
+| `lever.json` | `animate` | **可動パーツとしてレンダリング**する |
+
+**確定した仕様（ask 中のため未実装）**
+- Astroforge 独自の「physics assembler」**ブロック**を追加する。外観は提供された `block.json`（本体）＋ `lever.json`（可動レバー）を使用。
+- 添付 PNG 3 枚を `astroforge:block/bearing_top`, `astroforge:block/mechanical_bearing_side`, `astroforge:block/physics_assembler` として同梱し、モデル JSON の参照をすべて `astroforge:` にリマップ。
+- レバーはクリック等で動く可動パーツとして描画（BlockEntity ＋ カスタムレンダラー、または BlockState ＋ アニメーション）。
+- 依存は **Sable のみ**（ハード依存）。Create / Create Aeronautics は依存せず、クラス・API・アセット参照もしない。
+- ブロックをクリックすると、対象のバニラブロックを Sable の sub-level として物理化し、**まずは落下するだけ**。
+
+**実装前に判明している不足点**
+- `block.json` / `item.json` / `lever.json` の `particle` が `create:block/andesite_casing` を参照しているが、対応 PNG は添付されていない。`astroforge:block/andesite_casing` 用のテクスチャを新規用意するか、既存の 3 枚のいずれかを particle に流用する必要がある。
+- `item.json` は `block_only` の選択により不使用（`block.json` ＋ `lever.json` を使用）。ただしブロックのドロップ／インベントリ表示用には `block.json` を流用可能。
+- モデルの `texture_size: [32, 32]` と PNG 解像度（16×16 ×2、32×32 ×1）の UV 対応を、Minecraft のブロックモデルへ変換する際に要確認。
+
 ---
 
 ## 現在のファイル構成（この時点）
