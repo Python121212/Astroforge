@@ -268,6 +268,40 @@
 
 ---
 
+### [9] 2027-01-01 04:18 UTC — Blockbench モデル／テクスチャの提供（ask：会話のみ）
+
+**ユーザーの発言**
+> ask これを使用
+
+**添付ファイル**（`/tmp/arena-coding-uploads/`、6 ファイル）
+| ファイル | 種別 | 内容 |
+| --- | --- | --- |
+| `block.json` | Blockbench 1.9.0 モデル (32×32) | physics assembler の本体（base / chassis ×3 / joint）。テクスチャ参照: `#2 create:block/bearing_top`, `#3 create:block/mechanical_bearing_side`, `#4 simulated:block/physics_assembler`, particle `create:block/andesite_casing` |
+| `item.json` | Blockbench 1.9.0 モデル (32×32) | 本体＋`knob`＋`lever` を備えた完全版（手持ち／アイテム表示用）。`display` に thirdperson / firstperson / gui / ground / fixed の変換あり |
+| `lever.json` | Blockbench 1.9.0 モデル (32×32) | `knob`＋`lever` のレバー部品のみ（`#4 simulated:block/physics_assembler`） |
+| `bearing_top.png` | 16×16 PNG | 緑色のベアリング上面（`create:block/bearing_top` 相当） |
+| `mechanical_bearing_side.png` | 16×16 PNG | メカニカルベアリング側面（`create:block/mechanical_bearing_side` 相当） |
+| `physics_assembler.png` | 32×32 PNG | アセンブラー本体のテクスチャアトラス（`simulated:block/physics_assembler` 相当） |
+
+**対応ルール**
+- `ask` のため、**リポジトリへのファイルコピー・コード変更は一切行わず**、内容確認と会話のみ。
+- `log.md` への記録と `main` への同期のみ実施。
+
+**技術的に判明した重要事項**
+- モデル JSON のテクスチャ参照は `create:` および `simulated:` ネームスペース固定。
+  前回の制約（Create / Create Aeronautics を依存にも使用にもしない）を守るには、これらを `astroforge:block/...` へ差し替え、3 枚の PNG を Astroforge 自身のリソースとして同梱する必要がある。
+- `block.json` はレバー無し、`item.json` はレバー有り、`lever.json` はレバー単体という関係。
+- `texture_size` は 32×32 だが PNG は 16×16（2 枚）と 32×32（1 枚）。Blockbench の UV は 16 単位基準で書かれており、Minecraft の 16×16 テクスチャ座標と一致する。
+- テクスチャの出典（Create / Simulated）に関するライセンス確認が必要かもしれない（ユーザー提供素材のため、流用許可はユーザー側の判断）。
+
+**会話で確認する事項**
+1. これらを Astroforge 独自の「physics assembler」ツール／ブロックの**外観**として使うか（Sable のみで実装）。
+2. 置けるブロックとして実装するか、手持ちアイテム（ツール）のみか、両方か。
+3. `lever.json` は別パーツ／アニメーション用として使うか、不要か。
+4. テクスチャ参照を `astroforge:` にリマップして同梱してよいか。
+
+---
+
 ## 現在のファイル構成（この時点）
 
 ```
